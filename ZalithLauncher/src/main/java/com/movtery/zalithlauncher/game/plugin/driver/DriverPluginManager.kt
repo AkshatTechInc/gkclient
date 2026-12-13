@@ -25,7 +25,6 @@ import com.movtery.zalithlauncher.game.plugin.ApkPlugin
 import com.movtery.zalithlauncher.game.plugin.ApkPluginManager
 import com.movtery.zalithlauncher.game.plugin.cacheAppIcon
 import com.movtery.zalithlauncher.setting.RendererSettings
-import com.movtery.zalithlauncher.utils.string.isNotEmptyOrBlank
 
 /**
  * FCL 驱动器插件
@@ -76,12 +75,6 @@ object DriverPluginManager: ApkPluginManager() {
                 val appName = info.loadLabel(packageManager).toString()
                 val appVersion = packageManager.getPackageInfo(packageName, 0).versionName ?: ""
 
-                val lib = metaData.getString("driver_lib")
-                    ?.trim()
-                    ?.takeIf { it.isNotEmptyOrBlank() }
-                    ?: DEFAULT_DRIVER_LIB
-                val gpu = DriverGpu.fromMeta(metaData.getString("driver_gpu"))
-
                 val plugin = Driver(
                     id = packageName,
                     appName = appName,
@@ -89,9 +82,7 @@ object DriverPluginManager: ApkPluginManager() {
                     name = driver,
                     summary = context.getString(R.string.settings_renderer_from_plugins, appName),
                     path = nativeLibraryDir,
-                    isLauncher = false,
-                    lib = lib,
-                    gpu = gpu,
+                    isLauncher = false
                 )
 
                 driverList.add(plugin)

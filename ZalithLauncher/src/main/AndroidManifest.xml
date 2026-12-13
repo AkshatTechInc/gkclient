@@ -24,12 +24,12 @@
     <uses-permission android:name="android.permission.HIGH_SAMPLING_RATE_SENSORS"/>
 
     <application
-        android:name=".ZLApplication"
+        android:name=".GKApplication"
         android:dataExtractionRules="@xml/data_extraction_rules"
         android:networkSecurityConfig="@xml/network_security_config"
         android:fullBackupContent="@xml/backup_rules"
         android:icon="@mipmap/ic_launcher"
-        android:label="${launcher_name}"
+        android:label="${GKclient}"
         android:roundIcon="@mipmap/ic_launcher_round"
         android:theme="@style/AppTheme.ZalithLauncher"
         android:appCategory="game"

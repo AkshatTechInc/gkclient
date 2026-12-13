@@ -90,7 +90,6 @@ import com.movtery.zalithlauncher.ui.theme.cardColor
 import com.movtery.zalithlauncher.ui.theme.onCardColor
 import com.movtery.zalithlauncher.utils.canHandlePermission
 import com.movtery.zalithlauncher.utils.checkStoragePermissions
-import com.movtery.zalithlauncher.utils.device.VulkanCheckRequest
 import com.movtery.zalithlauncher.utils.file.InvalidFilenameException
 import com.movtery.zalithlauncher.utils.file.checkFilenameValidity
 import com.movtery.zalithlauncher.utils.hasStoragePermission
@@ -185,7 +184,7 @@ fun LaunchGameOperation(
     eventViewModel: EventViewModel,
     launchGameViewModel: LaunchGameViewModel,
     exitActivity: () -> Unit,
-    ensureVulkanSupported: suspend (String?, VulkanCheckRequest) -> Boolean,
+    ensureVulkanSupported: suspend (Version) -> Boolean,
     submitError: (ErrorViewModel.ThrowableMessage) -> Unit,
     toAccountManageScreen: (FirstLoginMenu) -> Unit = {},
     toVersionManageScreen: () -> Unit = {},

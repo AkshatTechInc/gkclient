@@ -55,7 +55,6 @@ import com.movtery.zalithlauncher.game.versioninfo.models.GameManifest
 import com.movtery.zalithlauncher.ui.activities.runGame
 import com.movtery.zalithlauncher.ui.androidText
 import com.movtery.zalithlauncher.utils.GSON
-import com.movtery.zalithlauncher.utils.device.VulkanCheckRequest
 import com.movtery.zalithlauncher.utils.network.isNetworkAvailable
 import com.movtery.zalithlauncher.utils.string.getMessageOrToString
 import com.movtery.zalithlauncher.viewmodel.ErrorViewModel
@@ -99,7 +98,7 @@ class GameLaunchFlow(scope: CoroutineScope) {
         version: Version,
         skipAccountRefresh: Boolean = false,
         exitActivity: () -> Unit,
-        ensureVulkanSupported: suspend (String?, VulkanCheckRequest) -> Boolean = { _, _ -> true },
+        ensureVulkanSupported: suspend (Version) -> Boolean = { true },
         onRendererUnsupported: suspend (RendererInterface, Version) -> Boolean = { _, _ -> true },
         onRendererDeclined: () -> Unit = {},
         onReloginRequired: (Account) -> Unit = {},
@@ -170,7 +169,7 @@ class GameLaunchFlow(scope: CoroutineScope) {
         account: Account,
         skipAccountRefresh: Boolean,
         exitActivity: () -> Unit,
-        ensureVulkanSupported: suspend (String?, VulkanCheckRequest) -> Boolean,
+        ensureVulkanSupported: suspend (Version) -> Boolean,
         onRendererUnsupported: suspend (RendererInterface, Version) -> Boolean,
         onError: (ErrorViewModel.ThrowableMessage) -> Unit
     ): TaskFlowExecutor.TaskPhase {
@@ -348,21 +347,14 @@ class GameLaunchFlow(scope: CoroutineScope) {
      */
     private suspend fun checkRendererSupport(
         version: Version,
-        ensureVulkanSupported: suspend (String?, VulkanCheckRequest) -> Boolean,
+        ensureVulkanSupported: suspend (Version) -> Boolean,
         onRendererUnsupported: suspend (RendererInterface, Version) -> Boolean
     ) {
         val renderer = Renderers.setCurrentRenderer(version.getRenderer())
-        val minecraftVersion = version.getVersionInfo()?.minecraftVersion
-        val mcVer = minecraftVersion ?: version.getVersionName()
+        val mcVer = version.getVersionInfo()?.minecraftVersion ?: version.getVersionName()
 
         // 设备完全支持 Vulkan 时，游戏走 Vulkan 后端渲染，跳过渲染器的版本支持检查
-        if (version.hasVulkanBackend()) {
-            val request = VulkanCheckRequest(
-                driverId = version.getDriver(),
-                useCustomDriver = !version.isZinkPreferSystemDriverEnabled()
-            )
-            if (ensureVulkanSupported(minecraftVersion, request)) return
-        }
+        if (version.hasVulkanBackend() && ensureVulkanSupported(version)) return
 
         val loaded = loadRenderer(renderer, version)
         // FPE 支持可来自 SFPEW 兼容层，也可来自检测到的 FPE 模拟模组

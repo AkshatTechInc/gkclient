@@ -18,8 +18,6 @@
 
 package com.movtery.zalithlauncher.game.version.resource_pack
 
-import android.content.Context
-import com.movtery.zalithlauncher.game.version.ManagedContent
 import com.movtery.zalithlauncher.utils.string.stripColorCodes
 import java.io.File
 
@@ -28,7 +26,7 @@ import java.io.File
  */
 data class ResourcePackInfo(
     /** 资源包文件 */
-    override val file: File,
+    val file: File,
     /** 提前计算好的文件大小（文件夹形式的资源包不计算文件大小） */
     val fileSize: Long? = null,
     /** 清除颜色替换符后的文件名 */
@@ -43,13 +41,7 @@ data class ResourcePackInfo(
     val packFormat: Int?,
     /** 资源包的图标 */
     val icon: ByteArray?
-) : ManagedContent {
-    override val key: String get() = file.absolutePath
-
-    override fun matchesQuery(query: String, context: Context?): Boolean =
-        // 用清除了格式化代码的名称进行判断
-        rawName.contains(query, ignoreCase = true)
-
+) {
     override fun equals(other: Any?): Boolean {
         if (this === other) return true
         if (javaClass != other?.javaClass) return false

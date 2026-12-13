@@ -88,7 +88,6 @@ import com.movtery.zalithlauncher.ui.screens.content.settings.layouts.TextInputS
 import com.movtery.zalithlauncher.ui.screens.content.versions.elements.StatefulVersionConfig
 import com.movtery.zalithlauncher.ui.screens.content.versions.layouts.StatefulDropdownMenuFollowGlobal
 import com.movtery.zalithlauncher.ui.screens.content.versions.layouts.ToggleableIntSliderSettingsCard
-import com.movtery.zalithlauncher.utils.device.VulkanCheckRequest
 import com.movtery.zalithlauncher.utils.device.checkVulkanSupport
 import com.movtery.zalithlauncher.utils.logging.Logger
 import com.movtery.zalithlauncher.utils.platform.getMaxMemoryForSettings
@@ -112,7 +111,7 @@ fun VersionConfigScreen(
     versionsScreenKey: TitledNavKey?,
     version: Version,
     backToMainScreen: () -> Unit,
-    onCheckVulkan: (VulkanCheckRequest) -> Unit,
+    onCheckVulkan: (Version) -> Unit,
     showToast: (AndroidStringText) -> Unit,
     submitError: (ErrorViewModel.ThrowableMessage) -> Unit
 ) {
@@ -172,15 +171,7 @@ fun VersionConfigScreen(
                         .animated(ctx),
                     stateful = stateful,
                     onCheckVulkan = {
-                        val currentConfig = stateful.pack()
-                        onCheckVulkan(
-                            VulkanCheckRequest(
-                                driverId = currentConfig.driver.ifEmpty {
-                                    RendererSettings.vulkanDriver.getValue()
-                                },
-                                useCustomDriver = !currentConfig.isZinkPreferSystemDriverEnabled()
-                            )
-                        )
+                        onCheckVulkan(version)
                     },
                     showToast = showToast,
                 )
